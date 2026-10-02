@@ -13,3 +13,90 @@ The mechanics of working with this repository can be found in [DEV.md](DEV.md).
 
 For Phase 1 you will mainly edit this file and add new model files to your `src/` directory and test files in your `test/` directory.Most of the provided files will be used in Phase 2 and Phase 3 (specifically the Framework files, described in [FRAMEWORK.md](FRAMEWORK.md)). 
 
+# T1
+Strategy game about running an adventurers guild. The game initially starts the player with a set amount of gold and an initial quest with a random difficulty within a set range. The guildmaster(player) assigns heroes that are a part of the guild to send off on the quest(a party of up to four). The heroes have their own class, an attack value, and a cost. Each quest has a chance of favouring a class whose value is doubled. Winning is rewarded with gold in proportion to the difficulty of the quest and the heroes take their pay and disband after the quest. If the party loses they stay in their party, you are paid consolation reward after your first loss of each quest to hire more help. Heroes can also be dismissed and you earn half of their hiring cost. Each quest has three attempts before it expires and the quest is considered a loss and you lose a portion of your total gold. The game is an infinitely long loop and the difficulty increases every quest but you can upgrade your guild with gold.
+
+The game is meant for people that want to enjoy a resource-management and strategy rpg that doesn’t require a lot of attention.
+
+# T2
+## User Interview
+
+I interviewd a friend with lots of exposure to role-playing games.
+I learned that making a quest completable solely by checking to see if the party’s power was greater than the quests difficulty would make gameplay redundant.
+Fix: The party’s power is divided by the quest’s difficulty giving a percentage chance of winning(a roll decided the outcome).
+
+## User Stories
+
+### Story 1: Browse heroes
+#### Statement
+
+> As the guildmaster, I want to see what heroes are available so that I can hire them for the current quest.
+
+#### Success Criteria
+
+* Given a guild when I ask which heroes I can view then I am shown the heroes that are a part of the guild and their class, power, and cost.
+* Given a guild with 50 gold and an empty party when I ask whom I can recruit, then I can recruit members whose total cost is less than or equal to 50.
+* Given a guild with 50 gold and a party that contains a hero(knight), when I ask whom I can recruit, I can recruit all heroes whose total cost comes out to less than or equal to 50 but not another knight.
+* Given a guild with 5 gold, when I ask which heroes I can afford, I get an empty result.
+
+#### Error Criteria
+
+* Given a guild, when I try to recruit a “Golem”, then the operation reports an error outcome because there is no such hero in the guild.
+
+### Story 2: Hire a hero
+#### Statement
+
+> As a guild master, I want to hire a hero for a party to attempt the current quest.
+
+#### Success Criteria
+
+* Given a guild with 100 gold and an empty party, when I hire a knight(cost 50), the party contains the knight and the guild has 50 gold.
+* Given a guild with 50 gold, when I hire a knight, then the party contains the knight and the guild has 0 gold.
+* Given a guild whose party has three heroes, when I hire another hero, the party has four heroes.
+
+#### Error Criteria
+
+* Given a guild with 40 gold, when I hire the knight(cost 50), then the operation reports an error outcome because I cannot afford the knight and the party and guild’s gold remain the same.
+* Given a guild whose party already contains the knight, when I hire the knight again, then the operation reports an error outcome and the party stays the same.
+* Given a guild whose party has four heroes, when I hire another hero, then the operation reports an error outcome and the party stays the same.
+
+
+### Story 3: Dismiss a hero
+#### Statement
+
+> As a guild master, I want to dismiss a hero from my party to get half the cost of hiring back.
+
+#### Success Criteria
+
+* Given a guild with 50 gold whose party contains a knight(cost 50), when I dismiss the knight, then the party is empty and the guild receives 25 gold and has a total of 75 gold.
+* Given guild with 50 gold whose party contains a scholar(cost 15), when i dismiss the scholar, then the guild has 57 gold because the refund is half of the cost rounded down
+* Given a party of four heroes, when I dismiss a hero and hire another one that I can afford, then I have a party of four with one hero replaced.
+
+
+#### Error Criteria
+
+* Given a party that does not contain the scholar, when I dismiss the Scholar, then the operation reports an error outcome and the party stays the same.
+* Given an empty party, when I dismiss any hero, then the operation reports an error outcome because there is no hero to dismiss.
+
+
+### Story 4: Send the party on a quest
+#### Statement
+
+> As a guild master, I want to see my party’s chase of beating the current quest and then send them on it.
+
+#### Success Criteria
+
+* Given a party with a knight(class: warrior, power: 30) and scholar(class: healer, power: 12), and a quest with difficulty 60, when I ask for my party's power and chance of winning, then I get a power of 42 and a 70% chance of winning.
+* Given the same party and quest that gives the healer class a bonus, when I ask for my party's power and chance of winning, then my power is 54 and chance of winning is 90%.
+* Given an empty party, then I ask for my power and chance of winning, then my power is 0 and my chance of winning is 0%.
+* Given a party on its first attempt at a quest and the difficulty is 60, when the party losses, then the party gets consolatin gold with respect to the difficulty of the quest.
+* Given a party on its second attempt at a quest, when the party losses, then the party gets no gold and has one more attempt at the quest
+* Given a party on its third attempt at a quest and the guild has 100 gold, when the party losses, the party gets no gold, the quest "expires",  the guild's gold is now 75, and a new quest is generated.
+* Givena party on any of the three attempts at a quest, when the party wins, the guild gains gold in relation to the quests difficulty, the party disbands, and a new qeust is generated.
+
+#### Error Criteria
+
+* Given a guild with an empty party, when I send the party on a quest, then the operation reports an error outcome and the party and guild are unchanged because there is no one to send.
+
+
+
