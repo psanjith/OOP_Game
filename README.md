@@ -1,4 +1,4 @@
-# TITLE
+# Guild Master RGP strategy game
 ## SubTitle!
 
 This file is where you will capture details about your 210 project. 
@@ -13,12 +13,10 @@ The mechanics of working with this repository can be found in [DEV.md](DEV.md).
 
 For Phase 1 you will mainly edit this file and add new model files to your `src/` directory and test files in your `test/` directory.Most of the provided files will be used in Phase 2 and Phase 3 (specifically the Framework files, described in [FRAMEWORK.md](FRAMEWORK.md)). 
 
-# T1
 Strategy game about running an adventurers guild. The game initially starts the player with a set amount of gold and an initial quest with a random difficulty within a set range. The guildmaster(player) assigns heroes that are a part of the guild to send off on the quest(a party of up to four). The heroes have their own class, an attack value, and a cost. Each quest has a chance of favouring a class whose value is doubled. Winning is rewarded with gold in proportion to the difficulty of the quest and the heroes take their pay and disband after the quest. If the party loses they stay in their party, you are paid consolation reward after your first loss of each quest to hire more help. Heroes can also be dismissed and you earn half of their hiring cost. Each quest has three attempts before it expires and the quest is considered a loss and you lose a portion of your total gold. The game is an infinitely long loop and the difficulty increases every quest but you can upgrade your guild with gold.
 
 The game is meant for people that want to enjoy a resource-management and strategy rpg that doesn’t require a lot of attention.
 
-# T2
 ## User Interview
 
 I interviewd a friend with lots of exposure to role-playing games.
