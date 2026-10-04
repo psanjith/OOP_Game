@@ -188,7 +188,7 @@ export function makeGuild(
 		return { ok: false, error: "Gold cannot be negative" };
 	}
 	if (party.length > maxPartySize) {
-		return { ok: false, error: "Party cannot have more than 4 heros" };
+		return { ok: false, error: "Party cannot have more than 4 heroes" };
 	}
 	for (const hero of party) {
 		const sameName: Hero[] = party.filter((other: Hero) => other.name === hero.name);
