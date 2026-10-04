@@ -150,7 +150,7 @@ export type Guild = {
 	 * Returns ok: false with an error if the hero isn't in the tavern, is already
 	 * in the party, the party is full, or the guild can't afford them.
 	 */
-	recruit(heroName: string): Result<Guild, string>;
+	recruit(heroName: string): Result<Guild, string>; 
 	/**
 	 * Removes the named hero from the party and refunds half their cost, rounded down.
 	 * Returns ok: false with an error if the hero isn't in the party.
@@ -268,13 +268,50 @@ export function makeGuild(
             return totalPower() * 100 / questDifficulty(questsWon);
         },
         recruit(heroName: string): Result<Guild, string> {
-            return {ok: false, error: "Not implemented"};
+        const found: Result<Hero, string> = findTavernHero(heroName);
+            if(found.ok === false) {
+                return found
+            }
+            if (inParty(found.value.name)) {
+                return { ok: false, error: "this hero is already in the party" };
+            }
+            if (ownParty.length >= maxPartySize) {
+                return { ok: false, error: "the party is full" };
+            }
+            if (gold < found.value.cost) {
+                return { ok: false, error: "the guild can't afford this hero" };
+            }
+            const newParty: Hero[] = ownParty.slice(0, ownParty.length);
+            newParty.push(found.value);
+            return makeGuild(gold - found.value.cost, newParty, questType, questsWon, attemptsLeft);
         },
         dismiss(heroName: string): Result<Guild, string> {
-            return {ok: false, error: "Not implemented"};
+            const hero: Hero | undefined = ownParty.find((h: Hero) => h.name === heroName);
+            if (hero === undefined) {
+                return { ok: false, error: "this hero isn't in the party" };
+            }
+            const newParty: Hero[] = ownParty.filter((h: Hero) => h.name !== heroName);
+            const refund: number = Math.floor(hero.cost / 2);
+            return makeGuild(gold + refund, newParty, questType, questsWon, attemptsLeft);
         },
         sendOnQuest(chanceRoll: number): Result<Guild, string> {
-            return {ok: false, error: "Not implemented"};
+            if (ownParty.length === 0) {
+                return { ok: false, error: "the party is empty" };
+            }
+            const difficulty: number = questDifficulty(questsWon);
+
+            if (chanceRoll <= totalPower() * 100 / difficulty) {
+                return makeGuild(gold + difficulty, [], nextQuestType(questType), questsWon + 1, maxAttempts);
+            }
+            if (attemptsLeft === maxAttempts) {
+                const consolation: number = Math.floor(difficulty * consolationPercent / 100);
+                return makeGuild(gold +consolation, ownParty, questType, questsWon, attemptsLeft - 1);
+            }
+            if(attemptsLeft > 1) {
+                return makeGuild(gold, ownParty, questType, questsWon, attemptsLeft - 1);
+            }
+            const penalty: number = Math.floor(gold * expiryPenaltyPercent / 100);
+            return makeGuild(Math.max(0, gold - penalty), ownParty, nextQuestType(questType), questsWon, maxAttempts);
         }
     }};
 }
