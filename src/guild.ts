@@ -184,5 +184,66 @@ export function makeGuild(
 	questsWon: number,
 	attemptsLeft: number,
 ): Result<Guild, string> {
-	return { ok: false, error: "still have to make it" };
+	if (gold < 0) {
+        return { ok: false, error: "Gold cannot be negative" };
+    }
+    if (party.length > maxPartySize) {
+        return { ok: false, error: "Party cannot have more than 4 heros"};
+    }
+    for (const hero of party) {
+        const sameName: Hero[] = party.filter((other: Hero) => other.name === hero.name);
+        if (sameName.length > 1) {
+            return { ok: false, error: "Party cannot have two heroes with the same name" };
+        }
+    }
+    if (questsWon < 0) {
+        return { ok: false, error: "Quests won cannot be negative" };
+    }
+    if (attemptsLeft < 1) {
+        return { ok: false, error: "Attempts left must be between 1 and 3" };
+    }
+    if (attemptsLeft > maxAttempts) {
+        return { ok: false, error: "Attempts left must be between 1 and 3" };
+    }
+
+    const ownParty = Hero[] = party.slice(0, party.length);
+
+    return {ok: true, value: {
+        getGold(): number {
+            return gold;
+        },
+        getParty(): Hero[] {
+            return ownParty.slice(0, ownParty.length);
+        },
+        getQuestType(): QuestType {
+            return questType;
+        },
+        getQuestDifficulty(): number {
+            return questDifficulty(questsWon);
+        },
+        getQuestsWon(): number {
+            return questsWon;
+        },
+        getAttemptsLeft(): number {
+            return attemptsLeft;
+        },
+        affordableHeroes(): Hero[] {
+            return []
+        },
+        partyPower(): number {
+            return -1;
+        },
+        winChance(): number {
+            return -1;
+        },
+        recruit(heroName: string): Result<Guild, string> {
+            return {ok: false, error: "Not implemented"};
+        },
+        dismiss(heroName: string): Result<Guild, string> {
+            return {ok: false, error: "Not implemented"};
+        },
+        sendOnQuest(chanceRoll: number): Result<Guild, string> {
+            return {ok: false, error: "Not implemented"};
+        }
+    }};
 }
