@@ -208,6 +208,35 @@ export function makeGuild(
 
     const ownParty: Hero[] = party.slice(0, party.length);
 
+    function inParty(name: string): boolean {
+        return ownParty.find((hero: Hero) => hero.name === name) !== undefined;
+    }
+
+    function heroPower(hero: Hero): number {
+        if (hero.heroClass === bonusClass(questType)) {
+            return hero.power * 2;
+        } else {
+            return hero.power;
+        }
+    }
+
+    function totalPower(): number {
+        return ownParty.reduce((sum: number, hero: Hero) => sum + heroPower(hero), 0);
+    }
+
+    function canHire(hero: Hero): boolean {
+        if (gold < hero.cost) {
+            return false;
+        }
+        if (inParty(hero.name)) {
+            return false;
+        }
+        if (ownParty.length >= maxPartySize) {
+            return false;
+        } else {
+            return true
+        }
+    }
     return {ok: true, value: {
         getGold(): number { 
             return gold;
@@ -228,13 +257,15 @@ export function makeGuild(
             return attemptsLeft;
         },
         affordableHeroes(): Hero[] {
-            return []
+            return tavern().filter(
+                (hero: Hero) => canHire(hero)
+            );
         },
         partyPower(): number {
-            return -1;
+            return totalPower();
         },
         winChance(): number {
-            return -1;
+            return totalPower() * 100 / questDifficulty(questsWon);
         },
         recruit(heroName: string): Result<Guild, string> {
             return {ok: false, error: "Not implemented"};
