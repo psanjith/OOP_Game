@@ -206,10 +206,10 @@ export function makeGuild(
         return { ok: false, error: "Attempts left must be between 1 and 3" };
     }
 
-    const ownParty = Hero[] = party.slice(0, party.length);
+    const ownParty: Hero[] = party.slice(0, party.length);
 
     return {ok: true, value: {
-        getGold(): number {
+        getGold(): number { 
             return gold;
         },
         getParty(): Hero[] {
