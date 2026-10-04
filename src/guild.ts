@@ -24,15 +24,15 @@ export type Hero = {
  */
 export function makeHero(heroClass: HeroClass, name: string, power: number, cost: number): Result<Hero, string> {
 	if (name === "") {
-        return { ok: false, error: "A hero's name cannot be empty" };
-    }
-    if (power < 1){
-        return { ok: false, error: "A hero's power must be at least 1" };
-    }
-    if (cost < 0){
-        return { ok: false, error: "A hero's cost cannot be negative" };
-    }
-    return { ok: true, value: {name: name, heroClass: heroClass, power: power, cost: cost} };
+		return { ok: false, error: "A hero's name cannot be empty" };
+	}
+	if (power < 1) {
+		return { ok: false, error: "A hero's power must be at least 1" };
+	}
+	if (cost < 0) {
+		return { ok: false, error: "A hero's cost cannot be negative" };
+	}
+	return { ok: true, value: { name: name, heroClass: heroClass, power: power, cost: cost } };
 }
 
 /**
@@ -46,20 +46,20 @@ export function makeHero(heroClass: HeroClass, name: string, power: number, cost
  */
 export function tavern(): Hero[] {
 	const results: Result<Hero, string>[] = [
-        makeHero("warrior", "Squire", 10, 15),
-        makeHero("healer", "Scholar", 12, 15),
-        makeHero("mage", "Apprentice", 15, 25),
-        makeHero("warrior", "Knight", 30, 50),
-        makeHero("healer", "Paladin", 35, 60),
-        makeHero("mage", "Sorceress", 40, 70),
-    ];
-    const heroes: Hero[] = [];
-    for (const result of results) {
-        if (result.ok) {
-            heroes.push(result.value);
-        } 
-    }
-    return heroes;
+		makeHero("warrior", "Squire", 10, 15),
+		makeHero("healer", "Scholar", 12, 15),
+		makeHero("mage", "Apprentice", 15, 25),
+		makeHero("warrior", "Knight", 30, 50),
+		makeHero("healer", "Paladin", 35, 60),
+		makeHero("mage", "Sorceress", 40, 70),
+	];
+	const heroes: Hero[] = [];
+	for (const result of results) {
+		if (result.ok) {
+			heroes.push(result.value);
+		}
+	}
+	return heroes;
 }
 
 /**
@@ -69,11 +69,11 @@ export function tavern(): Hero[] {
  * @returns {Result<Hero, string>} the hero if found, or an error message if not found
  */
 export function findTavernHero(name: string): Result<Hero, string> {
-	const hero: Hero | undefined = tavern().find((h: Hero) => h.name === name)
-    if (hero === undefined) {
-        return { ok: false, error: "Hero not found"};
-    }
-    return { ok: true, value: hero};
+	const hero: Hero | undefined = tavern().find((h: Hero) => h.name === name);
+	if (hero === undefined) {
+		return { ok: false, error: "Hero not found" };
+	}
+	return { ok: true, value: hero };
 }
 
 // kinds of quests
@@ -86,15 +86,15 @@ export type QuestType = "banditRaid" | "monsterHunt" | "cursedRuins" | "plagueVi
  * @returns {HeroClass | null} the hero class whose power is doubled for the given quest type, or null if the quest is a bandit raid
  */
 export function bonusClass(questType: QuestType): HeroClass | null {
-    if (questType === "banditRaid") {
-        return null;
-    } else if (questType === "monsterHunt") {
-        return "warrior";
-    }else if (questType === "cursedRuins") {
-        return "mage";
-    }else {
-        return "healer";
-    }
+	if (questType === "banditRaid") {
+		return null;
+	} else if (questType === "monsterHunt") {
+		return "warrior";
+	} else if (questType === "cursedRuins") {
+		return "mage";
+	} else {
+		return "healer";
+	}
 }
 
 /**
@@ -104,19 +104,19 @@ export function bonusClass(questType: QuestType): HeroClass | null {
  * @returns {QuestType} the next quest type in the order
  */
 export function nextQuestType(questType: QuestType): QuestType {
-    if (questType === "banditRaid") {
-        return "monsterHunt";
-    } else if (questType === "monsterHunt") {
-        return "cursedRuins";
-    } else if (questType === "cursedRuins") {
-        return "plagueVillage";
-    } else {
-        return "banditRaid";
-    }
+	if (questType === "banditRaid") {
+		return "monsterHunt";
+	} else if (questType === "monsterHunt") {
+		return "cursedRuins";
+	} else if (questType === "cursedRuins") {
+		return "plagueVillage";
+	} else {
+		return "banditRaid";
+	}
 }
 
 export const startingGold: number = 100;
-export const maxPartySize: number = 4; 
+export const maxPartySize: number = 4;
 export const maxAttempts: number = 3;
 export const baseDifficulty: number = 60;
 export const difficultyStep: number = 10;
@@ -150,7 +150,7 @@ export type Guild = {
 	 * Returns ok: false with an error if the hero isn't in the tavern, is already
 	 * in the party, the party is full, or the guild can't afford them.
 	 */
-	recruit(heroName: string): Result<Guild, string>; 
+	recruit(heroName: string): Result<Guild, string>;
 	/**
 	 * Removes the named hero from the party and refunds half their cost, rounded down.
 	 * Returns ok: false with an error if the hero isn't in the party.
@@ -185,133 +185,134 @@ export function makeGuild(
 	attemptsLeft: number,
 ): Result<Guild, string> {
 	if (gold < 0) {
-        return { ok: false, error: "Gold cannot be negative" };
-    }
-    if (party.length > maxPartySize) {
-        return { ok: false, error: "Party cannot have more than 4 heros"};
-    }
-    for (const hero of party) {
-        const sameName: Hero[] = party.filter((other: Hero) => other.name === hero.name);
-        if (sameName.length > 1) {
-            return { ok: false, error: "Party cannot have two heroes with the same name" };
-        }
-    }
-    if (questsWon < 0) {
-        return { ok: false, error: "Quests won cannot be negative" };
-    }
-    if (attemptsLeft < 1) {
-        return { ok: false, error: "Attempts left must be between 1 and 3" };
-    }
-    if (attemptsLeft > maxAttempts) {
-        return { ok: false, error: "Attempts left must be between 1 and 3" };
-    }
+		return { ok: false, error: "Gold cannot be negative" };
+	}
+	if (party.length > maxPartySize) {
+		return { ok: false, error: "Party cannot have more than 4 heros" };
+	}
+	for (const hero of party) {
+		const sameName: Hero[] = party.filter((other: Hero) => other.name === hero.name);
+		if (sameName.length > 1) {
+			return { ok: false, error: "Party cannot have two heroes with the same name" };
+		}
+	}
+	if (questsWon < 0) {
+		return { ok: false, error: "Quests won cannot be negative" };
+	}
+	if (attemptsLeft < 1) {
+		return { ok: false, error: "Attempts left must be between 1 and 3" };
+	}
+	if (attemptsLeft > maxAttempts) {
+		return { ok: false, error: "Attempts left must be between 1 and 3" };
+	}
 
-    const ownParty: Hero[] = party.slice(0, party.length);
+	const ownParty: Hero[] = party.slice(0, party.length);
 
-    function inParty(name: string): boolean {
-        return ownParty.find((hero: Hero) => hero.name === name) !== undefined;
-    }
+	function inParty(name: string): boolean {
+		return ownParty.find((hero: Hero) => hero.name === name) !== undefined;
+	}
 
-    function heroPower(hero: Hero): number {
-        if (hero.heroClass === bonusClass(questType)) {
-            return hero.power * 2;
-        } else {
-            return hero.power;
-        }
-    }
+	function heroPower(hero: Hero): number {
+		if (hero.heroClass === bonusClass(questType)) {
+			return hero.power * 2;
+		} else {
+			return hero.power;
+		}
+	}
 
-    function totalPower(): number {
-        return ownParty.reduce((sum: number, hero: Hero) => sum + heroPower(hero), 0);
-    }
+	function totalPower(): number {
+		return ownParty.reduce((sum: number, hero: Hero) => sum + heroPower(hero), 0);
+	}
 
-    function canHire(hero: Hero): boolean {
-        if (gold < hero.cost) {
-            return false;
-        }
-        if (inParty(hero.name)) {
-            return false;
-        }
-        if (ownParty.length >= maxPartySize) {
-            return false;
-        } else {
-            return true
-        }
-    }
-    return {ok: true, value: {
-        getGold(): number { 
-            return gold;
-        },
-        getParty(): Hero[] {
-            return ownParty.slice(0, ownParty.length);
-        },
-        getQuestType(): QuestType {
-            return questType;
-        },
-        getQuestDifficulty(): number {
-            return questDifficulty(questsWon);
-        },
-        getQuestsWon(): number {
-            return questsWon;
-        },
-        getAttemptsLeft(): number {
-            return attemptsLeft;
-        },
-        affordableHeroes(): Hero[] {
-            return tavern().filter(
-                (hero: Hero) => canHire(hero)
-            );
-        },
-        partyPower(): number {
-            return totalPower();
-        },
-        winChance(): number {
-            return totalPower() * 100 / questDifficulty(questsWon);
-        },
-        recruit(heroName: string): Result<Guild, string> {
-        const found: Result<Hero, string> = findTavernHero(heroName);
-            if(found.ok === false) {
-                return found
-            }
-            if (inParty(found.value.name)) {
-                return { ok: false, error: "this hero is already in the party" };
-            }
-            if (ownParty.length >= maxPartySize) {
-                return { ok: false, error: "the party is full" };
-            }
-            if (gold < found.value.cost) {
-                return { ok: false, error: "the guild can't afford this hero" };
-            }
-            const newParty: Hero[] = ownParty.slice(0, ownParty.length);
-            newParty.push(found.value);
-            return makeGuild(gold - found.value.cost, newParty, questType, questsWon, attemptsLeft);
-        },
-        dismiss(heroName: string): Result<Guild, string> {
-            const hero: Hero | undefined = ownParty.find((h: Hero) => h.name === heroName);
-            if (hero === undefined) {
-                return { ok: false, error: "this hero isn't in the party" };
-            }
-            const newParty: Hero[] = ownParty.filter((h: Hero) => h.name !== heroName);
-            const refund: number = Math.floor(hero.cost / 2);
-            return makeGuild(gold + refund, newParty, questType, questsWon, attemptsLeft);
-        },
-        sendOnQuest(chanceRoll: number): Result<Guild, string> {
-            if (ownParty.length === 0) {
-                return { ok: false, error: "the party is empty" };
-            }
-            const difficulty: number = questDifficulty(questsWon);
+	function canHire(hero: Hero): boolean {
+		if (gold < hero.cost) {
+			return false;
+		}
+		if (inParty(hero.name)) {
+			return false;
+		}
+		if (ownParty.length >= maxPartySize) {
+			return false;
+		} else {
+			return true;
+		}
+	}
+	return {
+		ok: true,
+		value: {
+			getGold(): number {
+				return gold;
+			},
+			getParty(): Hero[] {
+				return ownParty.slice(0, ownParty.length);
+			},
+			getQuestType(): QuestType {
+				return questType;
+			},
+			getQuestDifficulty(): number {
+				return questDifficulty(questsWon);
+			},
+			getQuestsWon(): number {
+				return questsWon;
+			},
+			getAttemptsLeft(): number {
+				return attemptsLeft;
+			},
+			affordableHeroes(): Hero[] {
+				return tavern().filter((hero: Hero) => canHire(hero));
+			},
+			partyPower(): number {
+				return totalPower();
+			},
+			winChance(): number {
+				return (totalPower() * 100) / questDifficulty(questsWon);
+			},
+			recruit(heroName: string): Result<Guild, string> {
+				const found: Result<Hero, string> = findTavernHero(heroName);
+				if (found.ok === false) {
+					return found;
+				}
+				if (inParty(found.value.name)) {
+					return { ok: false, error: "this hero is already in the party" };
+				}
+				if (ownParty.length >= maxPartySize) {
+					return { ok: false, error: "the party is full" };
+				}
+				if (gold < found.value.cost) {
+					return { ok: false, error: "the guild can't afford this hero" };
+				}
+				const newParty: Hero[] = ownParty.slice(0, ownParty.length);
+				newParty.push(found.value);
+				return makeGuild(gold - found.value.cost, newParty, questType, questsWon, attemptsLeft);
+			},
+			dismiss(heroName: string): Result<Guild, string> {
+				const hero: Hero | undefined = ownParty.find((h: Hero) => h.name === heroName);
+				if (hero === undefined) {
+					return { ok: false, error: "this hero isn't in the party" };
+				}
+				const newParty: Hero[] = ownParty.filter((h: Hero) => h.name !== heroName);
+				const refund: number = Math.floor(hero.cost / 2);
+				return makeGuild(gold + refund, newParty, questType, questsWon, attemptsLeft);
+			},
+			sendOnQuest(chanceRoll: number): Result<Guild, string> {
+				if (ownParty.length === 0) {
+					return { ok: false, error: "the party is empty" };
+				}
+				const difficulty: number = questDifficulty(questsWon);
 
-            if (chanceRoll <= totalPower() * 100 / difficulty) {
-                return makeGuild(gold + difficulty, [], nextQuestType(questType), questsWon + 1, maxAttempts);
-            }
-            if (attemptsLeft === maxAttempts) {
-                const consolation: number = Math.floor(difficulty * consolationPercent / 100);
-                return makeGuild(gold +consolation, ownParty, questType, questsWon, attemptsLeft - 1);
-            }
-            if(attemptsLeft > 1) {
-                return makeGuild(gold, ownParty, questType, questsWon, attemptsLeft - 1);
-            }
-            const penalty: number = Math.floor(gold * expiryPenaltyPercent / 100);
-            return makeGuild(Math.max(0, gold - penalty), ownParty, nextQuestType(questType), questsWon, maxAttempts);
-        }
-    }};
+				if (chanceRoll <= (totalPower() * 100) / difficulty) {
+					return makeGuild(gold + difficulty, [], nextQuestType(questType), questsWon + 1, maxAttempts);
+				}
+				if (attemptsLeft === maxAttempts) {
+					const consolation: number = Math.floor((difficulty * consolationPercent) / 100);
+					return makeGuild(gold + consolation, ownParty, questType, questsWon, attemptsLeft - 1);
+				}
+				if (attemptsLeft > 1) {
+					return makeGuild(gold, ownParty, questType, questsWon, attemptsLeft - 1);
+				}
+				const penalty: number = Math.floor((gold * expiryPenaltyPercent) / 100);
+				return makeGuild(Math.max(0, gold - penalty), ownParty, nextQuestType(questType), questsWon, maxAttempts);
+			},
+		},
+	};
 }
