@@ -23,7 +23,16 @@ export type Hero = {
  * @returns {Result<Hero, string>} a Result containing the hero if successful, or an error message if not
  */
 export function makeHero(heroClass: HeroClass, name: string, power: number, cost: number): Result<Hero, string> {
-	return { ok: false, error: "Name cannot be empty" };
+	if (name === "") {
+        return { ok: false, error: "A hero's name cannot be empty" };
+    }
+    if (power < 1){
+        return { ok: false, error: "A hero's power must be at least 1" };
+    }
+    if (cost < 0){
+        return { ok: false, error: "A hero's cost cannot be negative" };
+    }
+    return { ok: true, value: {name: name, heroClass: heroClass, power: power, cost: cost} };
 }
 
 /**
@@ -36,7 +45,21 @@ export function makeHero(heroClass: HeroClass, name: string, power: number, cost
  * @returns {Hero[]} an array of the heroes in the tavern
  */
 export function tavern(): Hero[] {
-	return [{ name: "", heroClass: "warrior", power: 1, cost: 0 }];
+	const results: Result<Hero, string>[] = [
+        makeHero("warrior", "Squire", 10, 15),
+        makeHero("healer", "Scholar", 12, 15),
+        makeHero("mage", "Apprentice", 15, 25),
+        makeHero("warrior", "Knight", 30, 50),
+        makeHero("healer", "Paladin", 35, 60),
+        makeHero("mage", "Sorceress", 40, 70),
+    ];
+    const heroes: Hero[] = [];
+    for (const result of results) {
+        if (result.ok) {
+            heroes.push(result.value);
+        } 
+    }
+    return heroes;
 }
 
 /**
@@ -46,7 +69,11 @@ export function tavern(): Hero[] {
  * @returns {Result<Hero, string>} the hero if found, or an error message if not found
  */
 export function findTavernHero(name: string): Result<Hero, string> {
-	return { ok: false, error: "Hero not found" };
+	const hero: Hero | undefined = tavern().find((h: Hero) => h.name === name)
+    if (hero === undefined) {
+        return { ok: false, error: "Hero not found"};
+    }
+    return { ok: true, value: hero};
 }
 
 // kinds of quests
@@ -65,10 +92,9 @@ export function bonusClass(questType: QuestType): HeroClass | null {
         return "warrior";
     }else if (questType === "cursedRuins") {
         return "mage";
-    }else if (questType === "plagueVillage") {
+    }else {
         return "healer";
     }
-    return null;
 }
 
 /**
@@ -84,10 +110,9 @@ export function nextQuestType(questType: QuestType): QuestType {
         return "cursedRuins";
     } else if (questType === "cursedRuins") {
         return "plagueVillage";
-    } else if (questType === "plagueVillage") {
+    } else {
         return "banditRaid";
     }
-    return "banditRaid";
 }
 
 export const startingGold: number = 100;
