@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { type Guild, type Hero, makeGuild, tavern } from "../src/guild";
 import { Result } from "../src/result";
+import {makeHero} from "../src/guild";
 
 function assertOk<T, E>(r: Result<T, E>): T {
 	if (r.ok === false) throw new Error(`Expected ok:true, but got error: ${JSON.stringify(r.error)}`);
@@ -36,6 +37,22 @@ function plagueVillageGuild(gold: number, party: Hero[], attemptsLeft: number): 
 function names(heroes: Hero[]): string[] {
 	return heroes.map((hero) => hero.name);
 }
+
+describe("makeHero", () => {
+    test(
+        "creating a hero with a negative power",
+        checkExpect(() => makeHero("warrior", "Negative Power Hero", -10, 20), { ok: false, error: "Power cannot be negative" }),
+    );
+
+    test(
+        "creating a hero with a negative cost",
+        checkExpect(() => makeHero("mage", "Negative Cost Hero", 10, -20), { ok: false, error: "Cost cannot be negative" }),
+    );
+    test(
+        "creating a hero without a name",
+        checkExpect(() => makeHero("healer", "", 10, 20), { ok: false, error: "Name cannot be empty" }),
+    )
+})
 
 describe("tavern", () => {
 	test(
