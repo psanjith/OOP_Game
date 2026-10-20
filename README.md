@@ -96,5 +96,35 @@ Fix: The party’s power is divided by the quest’s difficulty giving a percent
 
 * Given a guild with an empty party, when I send the party on a quest, then the operation reports an error outcome and the party and guild are unchanged because there is no one to send.
 
+### User Story 5: Save My Progress
+#### Statement
+
+> As a guild master, I want my guild's progress to save after every action that changes it so that I dont lose my gold, my party, or my quest progress when I close the game
+
+#### Success Criteria
+
+* Given a new guild with 100 gold, when I hire a Knight(50 gold), then the save file holds 50 gold and a Knight in the party.
+* Given a guild that has won no quests, when a party wins the current quest, then the save file holds the guild's current gold, an empty party, 1 quest won, the next quest type, and 3 attempts left.
+* Given a guild on its first attempt at a quest, when the party loses, then the save file holds the cosolatiion gold added, the same party, and 2 attempts left.
+
+#### Error Criteria
+
+* Given a guild with 40 gold, when I try to hire a Knight, then the operation reports an error and the save file is unchanged
+* Given a guild with an empty party, when I try to send the party on a quest, then the operation reports an error and the save file is unchanged
+
+### User Story 6: Continue Where I Left Off
+#### Statement
+
+> AS a guild master, I want the game to restore my guild when I come back to it, so that I can continue from where I left it
+
+#### Success Criteria
+
+* Given a saved guild with 50 gold, a party containing a Knight, 2 quests won, a cursed ruins quest, and 2 attempts left, when the game starts again, then the guild will have exactly those values
+* Given no save file exists, when the game starts, I get a new guild with 100 gold, an empty party, no quests won, and a bandit raid quest with 3 attempts
+
+#### Error Criteria
+
+* Given a save file that is not a valid JSON, when the game starts, then it reports an error outcomeand the save file is unchanged.
+
 
 
