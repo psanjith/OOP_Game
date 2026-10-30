@@ -126,5 +126,35 @@ Fix: The party’s power is divided by the quest’s difficulty giving a percent
 
 * Given a save file that is not a valid JSON, when the game starts, then it reports an error outcomeand the save file is unchanged.
 
+### User Story 7: Retire my guild and try to beat my record
+#### Statement
 
+> As a guild master, I want to retire my guild and start a new one while the game remembers my best results so that I can keep trying to beat my own record
 
+#### Success Criteria
+
+* Given a guild that has won 5 quests, when I retire it, then I get a new guild with 100 gold, an empty party, no quests won, and a bandit raid with 3 attempts.
+* Given I have retired guilds that won 5, 13, and 9 quests, when I view my hall of fame, Then I see 13, 8, and 5(highest to lowest)
+* Given a hall of fame that already holds 5 entries, when I retire a guild that won more than the lowest entry, then the lowest entry is removed and the hall still holds 5 entries
+* Given I have never retired a guild, when I view my hall of fame, then I see an empty list
+* Given a guild that has won no quests, when I retire it, then I get a new guild, and the hall of fame is unchanged because a run with 0 wins is not recorded
+
+#### Error Criteria
+
+* Given any guild, when I ask for 0 >= number of entries, then the operation reports an error outcome
+
+### User Story 8: Hire from a changing tavern
+#### Statement
+
+> As a guild master, I want the tavern to offer a different se9ection of heroes for each new quest, so that every quest is a new "puzzle"
+
+#### Success Criteria
+
+* Given a new quest, when I view the tavern, then it offers exactly 3 ofthe 6 hereos. 
+* Given a tavern offereing the Squire, the Scholar, and the Apprentice, when I view the heroes I can afford with a 100 gold, then I am offered those three
+* Given a guild that wins a quest, when the next quest begins, then the tavern offers a new selection of 3 hereos 
+* Givena. guild that loses a quest but still has attempts left, when I view the tavern, then it offers teh same 3 hereos as before(failed attempt does not reshuffle options)
+
+#### Error Criteria
+
+* Given a tavern offereing the Squire, Scholar, and the Apprentice, when I hire the Knight, the operation reports an error outcome, becuase the Knight is not in the tavern this quest
