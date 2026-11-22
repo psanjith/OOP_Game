@@ -32,8 +32,8 @@ Fix: The party’s power is divided by the quest’s difficulty giving a percent
 
 #### Success Criteria
 
-* Given a guild when I ask which heroes I can view then I am shown the heroes that are a part of the guild and their class, power, and cost.
-* Given a guild with 50 gold and an empty party when I ask whom I can recruit, then I can recruit members whose total cost is less than or equal to 50.
+* Given a guild when I ask which heroes I can view then I am shown the heroes that are offered for the current quest and their class, power, and cost.
+* Given a guild with 50 gold and an empty party when I ask whom I can recruit, then I can recruit members whose individual cost is less than or equal to 50
 * Given a guild with 50 gold and a party that contains a hero(knight), when I ask whom I can recruit, I can recruit all heroes whose total cost comes out to less than or equal to 50 but not another knight.
 * Given a guild with 5 gold, when I ask which heroes I can afford, I get an empty result.
 
@@ -134,14 +134,14 @@ Fix: The party’s power is divided by the quest’s difficulty giving a percent
 #### Success Criteria
 
 * Given a guild that has won 5 quests, when I retire it, then I get a new guild with 100 gold, an empty party, no quests won, and a bandit raid with 3 attempts.
-* Given I have retired guilds that won 5, 13, and 9 quests, when I view my hall of fame, Then I see 13, 8, and 5(highest to lowest)
+* Given I have retired guilds that won 5, 13, and 9 quests, when I view my hall of fame, Then I see 13, 9, and 5(highest to lowest)
 * Given a hall of fame that already holds 5 entries, when I retire a guild that won more than the lowest entry, then the lowest entry is removed and the hall still holds 5 entries
 * Given I have never retired a guild, when I view my hall of fame, then I see an empty list
-* Given a guild that has won no quests, when I retire it, then I get a new guild, and the hall of fame is unchanged because a run with 0 wins is not recorded
+* Given a guild that has hired a hero but won no quests, when I retire it, then I get a new guild, and the hall of fame is unchanged because a run with 0 wins is not recorded
 
 #### Error Criteria
 
-* Given any guild, when I ask for 0 >= number of entries, then the operation reports an error outcome
+* Given any guild, when I retire a brand new(unchanged) guild, then the operation reports an error outcome
 
 ### User Story 8: Hire from a changing tavern
 #### Statement
@@ -151,10 +151,10 @@ Fix: The party’s power is divided by the quest’s difficulty giving a percent
 #### Success Criteria
 
 * Given a new quest, when I view the tavern, then it offers exactly 3 ofthe 6 hereos. 
-* Given a tavern offereing the Squire, the Scholar, and the Apprentice, when I view the heroes I can afford with a 100 gold, then I am offered those three
+* Given a tavern offereing the Squire, the Scholar, and the Knight, when I view the heroes I can afford with a 100 gold, then I am offered those three
 * Given a guild that wins a quest, when the next quest begins, then the tavern offers a new selection of 3 hereos 
 * Givena. guild that loses a quest but still has attempts left, when I view the tavern, then it offers teh same 3 hereos as before(failed attempt does not reshuffle options)
 
 #### Error Criteria
 
-* Given a tavern offereing the Squire, Scholar, and the Apprentice, when I hire the Knight, the operation reports an error outcome, becuase the Knight is not in the tavern this quest
+* Given a tavern offereing the Squire, Scholar, and the Knight, when I hire the Paladin, the operation reports an error outcome, becuase the Knight is not in the tavern this quest
