@@ -1,7 +1,7 @@
-import { findTavernHero, type Guild, type Hero, tavern } from "../guild";
+import { findTavernHero, type Guild, type Hero, type Retirement, retireGuild} from "../guild";
 import type { Result } from "../result";
 import { fail, type HttpRequest, type HttpResponse, type Route, respond } from "./framework/router";
-import { type AppService, saveGuild } from "./service";
+import { type AppService, saveGuild, saveRetirement } from "./service";
 
 /**
  * GET /tavern - no error
@@ -11,6 +11,8 @@ import { type AppService, saveGuild } from "./service";
  * DELETE /guild/party/:name - 404 if no hero with that name in the party
  * GET /guild - no error
  * POST /guild/quest - 400 if body is not {roll: number} or roll is not a whole number 1-100, 409 if the party is empty
+ * POST /guild/retire - 409 if the guild is not eligible to retire
+ * GET /hall - no error
  */
 
 /**
@@ -26,6 +28,8 @@ export const routes: Route<AppService>[] = [
 	{ method: "POST", pattern: "/guild/party", handler: postRecruit },
 	{ method: "DELETE", pattern: "/guild/party/:name", handler: deleteHero },
 	{ method: "POST", pattern: "/guild/quest", handler: postQuest },
+	{ method: "POST", pattern: "/guild/retire", handler: postRetire },
+	{ method: "GET", pattern: "/hall", handler: getHall },
 ];
 
 /**
@@ -102,18 +106,18 @@ export function getHealth(_request: HttpRequest, service: AppService): HttpRespo
  * GET /tavern (story 1)
  */
 export function getTavern(_request: HttpRequest, service: AppService): HttpResponse {
-	return respond(200, tavern().map(heroBody));
+	return respond(200, service.guild.getTavern().map(heroBody));
 }
 
 /**
  * GET /tavern/:name (story 1)
  */
 export function getTavernHero(request: HttpRequest, service: AppService): HttpResponse {
-	const found: Result<Hero, string> = findTavernHero(request.params.name);
-	if (found.ok === false) {
-		return fail(404, "the tavern has no hero named " + request.params.name);
+	const hero: Hero | undefined = service.guild.getTavern().find((h) => h.getName() === request.params.name);
+	if (hero === undefined) {
+		return fail(404, "the tavern has no hero named " + request.params.name + " this quest");
 	}
-	return respond(200, heroBody(found.value));
+	return respond(200, heroBody(hero));
 }
 
 /**
@@ -177,3 +181,27 @@ export async function postQuest(request: HttpRequest, service: AppService): Prom
 	}
 	return await saveAndRespond(service, quested.value);
 }
+
+/**
+ * 
+ * POST /guild/retire (story 7)
+ */
+export async function postRetire(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+	const retired: Result<Retirement, string> = retireGuild(service.guild, service.hall);
+	if (retired.ok === false) {
+		return fail(409, retired.error);
+	}
+	const saved: Result<void, string> = await saveRetirement(service, retired.value.hall);
+	if (saved.ok === false) {
+		return fail(500, saved.error);
+	}
+	return respond(200, { guild: guildBody(retired.value.guild), hall: retired.value.hall.getEntries() });
+}
+
+/**
+ * GET /hall (story 7)
+ */
+export function getHall(request: HttpRequest, service: AppService): HttpResponse {
+	return respond(200, service.hall.getEntries());
+}
+

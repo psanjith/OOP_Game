@@ -429,6 +429,17 @@ export class Guild {
 		}
 		return this.party.isFull() === false;
 	}
+
+	/**	@returns {boolean} true if the guild is exactly as a new guild starts */
+	public isBrandNew(): boolean {
+		return (
+			this.gold === startingGold &&
+			this.party.size() === 0 &&
+			this.questType === "banditRaid" &&
+			this.questsWon === 0 &&
+			this.attemptsLeft === maxAttempts
+		)
+	}
 }
 
 export type GuildData = {
@@ -507,3 +518,106 @@ export function guildFromData(data: unknown): Result<Guild, string> {
 		return { ok: false, error: String(error) };
 	}
 }
+
+export const hallSize: number = 5
+
+/**
+ * the best runs of retired guilds, as numbers of quests won
+ * 
+ * Invariant: at most hallSize entries, each whole number >= 1, highest first
+ */
+export class HallOfFame {
+	private readonly entries: number[];
+
+	/**
+	 * creates a hall of fame with the given entries
+	 * @param {number[]} entries the entries to add to the hall of fame
+	 * @throws {Error} if the entries violate the invariant
+	 */
+	public constructor(entries: number[]) {
+		if (entries.length > hallSize) {
+			throw new Error("Hall of fame cannot have more than " + hallSize + " entries");
+		}
+		for (const entry of entries) {
+			if (!Number.isInteger(entry) || entry < 1) {
+				throw new Error("Hall of fame entries must be whole numbers >= 1");
+			}
+		}
+		this.entries = entries.toSorted((a, b) => b - a);
+	}
+
+	/** @returns {number[]} a copy of the hall of fame entries */
+	public getEntries(): number[] {
+		return this.entries.slice(0, this.entries.length);
+	}
+
+	/**
+	 * Records a retired run. A run with 0 wins is not recorded and when the hall is full only the best hallSize runs are kept.
+	 * 
+	 * @param {number} questsWon the number of quests won in the retired run
+	 * @returns {HallOfFame} a new hall of fame with the retired run recorded
+	 */
+	public record(questsWon: number): HallOfFame {
+		if (questsWon === 0) {
+			return this
+		}
+		const all: number[] = this.entries.concat(questsWon).toSorted((a, b) => b - a);
+		return new HallOfFame(all.slice(0, hallSize));
+	}
+}
+
+/**
+ * the retirement of a guild, with its hall of fame
+ */
+export type Retirement = {
+	guild: Guild;
+	hall: HallOfFame;
+}
+
+/**
+ * retires a guild(records its run in the hall of fame and starts a new guild)
+ * @param {Guild} guild the guild to retire
+ * @param {HallOfFame} hall the hall of fame 
+ * @returns {Result<Retirement, string>} the new guild and hall or an error when the guild is brand new
+ */
+export function retireGuild(guild: Guild, hall: HallOfFame): Result<Retirement, string> {
+	if (guild.isBrandNew()) {
+		return { ok: false, error: "cannot retire a brand new guild" };
+	}
+	return{
+		ok: true,
+		value: {
+			guild: new Guild(startingGold, [], "banditRaid", 0, maxAttempts),
+			hall: hall.record(guild.getQuestsWon()),
+		}
+	}
+}
+
+/**
+ * converts a hallof fame into data to save as JSON
+ * @param {HallOfFame} hall the hall of fame to save
+ * @returns {number[]} the hall of fame data to save as JSON
+ */
+export function hallToData(hall: HallOfFame): number[] {
+	return hall.getEntries();
+}
+
+/**
+ * converts hall of fame data back into a hall of fame
+ * @param {unknown} data the parsed JSON data to convert into a hall of fame
+ * @returns {Result<HallOfFame, string>} the hall of fame if the data is valid, or an error message if the data is invalid
+ */
+export function hallFromData(data: unknown): Result<HallOfFame, string> {
+	if (!Array.isArray(data)) {
+		return { ok: false, error: "Invalid data format" };
+	}
+	const entries: number[] = [];
+	for (const entry of data) {
+		if (typeof entry !== "number") {
+			return { ok: false, error: "Hall of fame entries must be a list of numbers" };
+		}
+		entries.push(entry);
+	}
+	return { ok: true, value: new HallOfFame(entries) };
+}
+

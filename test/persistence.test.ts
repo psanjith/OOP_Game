@@ -21,7 +21,7 @@ function names(heroes: Hero[]): string[] {
 }
 
 async function load(path: string): Promise<AppService> {
-	const loaded: Result<AppService, string> = await loadService(path);
+	const loaded: Result<AppService, string> = await loadService(path, dir + "/hall.json");
 	if (loaded.ok === false) {
 		throw new Error(loaded.error);
 	}
@@ -52,7 +52,7 @@ describe("loading at startup (story 6)", () => {
 	});
 	test("save file with invalid JSON is refused", async () => {
 		await writeFile(savePath, "this is not json");
-		const loaded: Result<AppService, string> = await loadService(savePath);
+		const loaded: Result<AppService, string> = await loadService(savePath, dir +"/hall.json");
 		expect(loaded.ok).to.equal(false);
 		expect(await readFile(savePath, "utf8")).to.equal("this is not json");
 	});
@@ -62,7 +62,7 @@ describe("loading at startup (story 6)", () => {
 			savePath,
 			JSON.stringify({ gold: 50, party: five, questType: "banditRaid", questsWon: 0, attemptsLeft: 3 }),
 		);
-		const loaded: Result<AppService, string> = await loadService(savePath);
+		const loaded: Result<AppService, string> = await loadService(savePath, "data/hall.json");
 		expect(loaded.ok).to.equal(false);
 	});
 });

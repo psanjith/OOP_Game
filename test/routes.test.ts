@@ -18,7 +18,7 @@ afterEach(async () => {
 });
 
 async function start(): Promise<AppService> {
-    const loaded: Result<AppService, string> = await loadService(savePath);
+    const loaded: Result<AppService, string> = await loadService(savePath, dir + "/hall.json");
     if (loaded.ok === false) {
         throw new Error(loaded.error);
     }
@@ -37,7 +37,7 @@ describe("Story 1: browse the tavern", () => {
         const service: AppService = await start();
         const response = await dispatch(routes, service, "GET", "/tavern", undefined);
         expect(response.status).to.equal(200);
-        expect(response.body).to.have.length(6)
+        expect(response.body).to.have.length(3);
         expect(response.body).to.deep.include({ name: "Scholar", heroClass: "healer", power: 12, cost: 15 });
     });
 
@@ -179,6 +179,24 @@ describe("Story 6: load my progress", () => {
         await saveFile(100, ["Knight"], "banditRaid", 2, 2);
         const service: AppService = await start();
         const response = await dispatch(routes, service, "POST", "/guild/party", {name: "Knight"})
+        expect(response.status).to.equal(409);
+        expect(response.body).to.have.property("error").that.is.a("string");
+    })
+})
+
+describe("Story 8: hire from a changing tavern", () => {
+    test("GET /tavern on a new guild offers the Squirem Scholar, and Knight", async () => {
+        const response = await dispatch(routes, await start(), "GET", "/tavern", undefined);
+        expect(response.status).to.equal(200);
+        expect(response.body).to.deep.equal([
+            { name: "Squire", heroClass: "warrior", power: 10, cost: 15 },
+            { name: "Scholar", heroClass: "healer", power: 12, cost: 15 },
+            { name: "Knight", heroClass: "warrior", power: 30, cost: 50 },
+        ]);
+    })
+    
+    test("POST /guild/party with a hero not offered this quest is a 409", async () => {
+        const response = await dispatch(routes, await start(), "POST", "/guild/party", {name: "Paladin"});
         expect(response.status).to.equal(409);
         expect(response.body).to.have.property("error").that.is.a("string");
     })

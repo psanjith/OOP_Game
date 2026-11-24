@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { Guild, guildFromData, guildToData, Hero, Party, tavern } from "../src/guild";
+import { Guild, guildFromData, guildToData, Hero, Party, tavern, HallOfFame, retireGuild } from "../src/guild";
 import { Result } from "../src/result";
 
 function assertOk<T, E>(r: Result<T, E>): T {
@@ -510,5 +510,61 @@ describe("changing tavern heroes", () => {
 	test("hiring a hero who isn't offered this quest is refused", ()=>{
 		const guild = new Guild(100, [], "banditRaid", 0, 3);
 		expect(guild.recruit("Paladin")).to.deep.equal({ok:false, error:"this hero is not offered by the tavern"});
+	})
+})
+
+describe("Hall of Fame", () => {
+	test("a new hall of fame has no entries", ()=>{
+		const hall: HallOfFame = new HallOfFame([]);
+		expect(hall.getEntries()).to.deep.equal([]);
+	})
+	test("runs are listed highest first", ()=>{
+		const hall: HallOfFame = new HallOfFame([]).record(3).record(5).record(2);
+		expect(hall.getEntries()).to.deep.equal([5, 3, 2]);
+	})
+	test("a better run pushes out the lowest entry of a full hall", ()=>{
+		const hall: HallOfFame = new HallOfFame([1, 2, 3, 4, 5]).record(6);
+		expect(hall.getEntries()).to.deep.equal([6, 5, 4, 3, 2]);
+	})
+	test("a worse run does not change a full hall", ()=>{
+		const hall: HallOfFame = new HallOfFame([2, 3, 4, 5, 6]).record(1);
+		expect(hall.getEntries()).to.deep.equal([6, 5, 4, 3, 2]);
+	})
+	test("a run with 0 wins is not recorded", ()=>{
+		expect(new HallOfFame([4]).record(0).getEntries()).to.deep.equal([4]);
+	})
+	test("more than 5 entries is not allowed", ()=>{
+		expect(() => new HallOfFame([1, 2, 3, 4, 5, 6])).to.throw("Hall of fame cannot have more than 5 entries");
+	})
+	test("an entry below 1 is not allowed", ()=>{
+		expect(() => new HallOfFame([0])).to.throw("Hall of fame entries must be whole numbers >= 1");
+	})
+})
+
+describe("retireGuild", () => {
+	test("retiring gives a new guild", ()=>{
+		const result = retireGuild(new Guild(30, [knight], "cursedRuins", 5, 3), new HallOfFame([]));
+		expect(result.ok).to.equal(true);
+		if(result.ok){
+			expect(result.value.guild.isBrandNew()).to.equal(true);
+		}
+	})
+	test("retiring records the number of quests won in the hall of fame", ()=>{
+		const result = retireGuild(new Guild(30, [knight], "cursedRuins", 5, 3), new HallOfFame([]));
+		expect(result.ok).to.equal(true);
+		if(result.ok){
+			expect(result.value.hall.getEntries()).to.deep.equal([5]);
+		}
+		expect(result.ok).to.equal(true);
+	})
+	test("retiring a guild with 0 wins leaves the hall unchanged", ()=>{
+		const result = retireGuild(new Guild(30, [knight], "cursedRuins", 0, 3), new HallOfFame([4]));
+		if(result.ok){
+			expect(result.value.hall.getEntries()).to.deep.equal([4]);
+		}
+		expect(result.ok).to.equal(true);
+	})
+	test("retiring a brand new guild is not allowed", ()=>{
+		expect(retireGuild(new Guild(100, [], "banditRaid", 0, 3), new HallOfFame([])).ok).to.equal(false);
 	})
 })

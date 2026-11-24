@@ -1,6 +1,6 @@
 # Guild Master API
 
-Guild Master Backend manages one guild: its gold, its party of heroes, and the quest it currently faces. Every request and response body is JSON. Every failure response has the body { "error": "<message>" }. The guild is saved to disk after every request that changes it, and loaded again when the server starts
+Guild Master Backend manages one guild: its gold, its party of heroes, and the quest it currently faces. Every request and response body is JSON. Every failure response has the body { "error": "<message>" }. The guild and the hall of fame are saved to disk after every request that changes them, and loaded again when the server starts
 
 ## Shapes
 
@@ -8,7 +8,10 @@ Guild Master Backend manages one guild: its gold, its party of heroes, and the q
 `{ name: string, heroClass: "warrior" | "mage" | "healer", power: number, cost: number }`
 
 ### a Guild:
-`{ gold: number, party: Hero[], questType: "banditRaid" | "monsterHunt" | "cursedRuins" | "plagueVilliage", questDifficulty: number, questsWon: number, attemptsLeft: number, partyPower: number, winChance: number }`
+`{ gold: number, party: Hero[], questType: "banditRaid" | "monsterHunt" | "cursedRuins" | "plagueVillage", questDifficulty: number, questsWon: number, attemptsLeft: number, partyPower: number, winChance: number }`
+
+### a Hall of Fame:
+`number[]`
 
 ### GET /health
 
@@ -21,21 +24,21 @@ Reports that the server is running
 
 ### GET /tavern
 
-Returns every hero the tavern offers(story 1)
+Lists the heroes the tavern offeres for the current quest. The offer is three of six hereos, and it changes only when the guild wins a quest. A loss or an expired quest keeps the same three.(story 8)
 
 * Parameters: none
-* Success: `200` with `Hero[]`, the six tavern heroes: Squire, Scholar, Apprentice, Knight, Paladin, Sorceress
+* Success: `200` with `Hero[]`, the three offered hereos in tavern order: A new guild has the Squire, Scholar, and Knight offered
 * Errors:
     * none
 
 ### GET /tavern/:name
 
-Returns one tavern hero(story 1)
+Returns one tavern hero for teh current quest(story 1 and 8)
 
 * Parameters: `name` (path), the hero's name
 * Success: `200` with a `Hero`.
 * Errors:
-    * `404` `{ error: "the tavern has no hero named <name>" }` when no tavern hero has that name.
+    * `404` `{ error: "the tavern has no hero named <name> this quest" }` when no tavern hero has that name.
 
 ### GET /guild
 
@@ -48,7 +51,7 @@ Returns the guild including its party's power and chance of winning the current 
 
 ### GET /guild/affordable
 
-Returns the tavern heroes the guild could hire right now(those that are affordable and not in the party already). The list is empty when the party is full(story 1)
+Returns the tavern heroes offered this quest that the guild could hire right now(those that are affordable and not in the party already). The list is empty when the party is full(story 1 and 8)
 
 * Parameters: none
 * Success: `200` with `Hero[]`.
@@ -65,6 +68,7 @@ Hires a tavern hero into the party, paying their cost(story 2)
 * Errors:
     * `400` `{ error: "body must be {name: string}" }` when the body is not an object with a string `name`
     * `404` `{ error: "the tavern has no hero named <name>" }` when no tavern hero has that name
+    * `409` `{ error: "this hero is not offered by the tavern" }` when the hero exists but the tavern isn't offering them this quest
     * `409` `{ error: "this hero is already in the party" }` when the hero is already hired
     * `409` `{ error: "the party is full" }` when the party already has 4 heroes
     * `409` `{ error: "the guild can't afford this hero" }` when the guild has less gold than the hero's cost
@@ -92,3 +96,24 @@ Sends the party on the current quest. The client rolls a number from 1 to 100. T
     * `400` `{ error: "roll must be an integer between 1 and 100" }` when the `roll` is not a whole number from 1 to 100
     * `409` `{ error: "the party is empty" }` when there is no one to send on a quest in the party
     * `500` `{ error: "could not write <file>: <reason>" }` when the guild could not be saved. Guild stays unchanged
+
+### POST /guild/retire
+
+Retires the guild and starts a new one. The retired guild's quests won are recorded in the hall of fame, unless it won none(story 7)
+
+* Parameters: none
+* Body: none
+* Success: `200` with the new `Guild`: 100 gold, empty party, a bandit raid quest, 0 quests won, 3 attemtps left. The hall of fame keeps the 5 best runs(highest first)
+* Errors:
+    * `409` `{error: "this guild is brand new, so there is nothing to retire"}` when the guild is unchanged from a new guild. Nothing changes
+    * `500` `{ error: "could not write <file>: <reason>" }` when the guild or hall of fame could not be saved. The guild and hall stay unchanged
+
+### GET /hall
+
+Returns the hall of fame: the quests won by the best retired guilds (story 7)
+
+* Parameters: none
+* Success: `200` with a `Hall of Fame`, at most 5 entries, highest first. An empty list when no guild with a win has been retired.
+* Errors:
+    * none
+
