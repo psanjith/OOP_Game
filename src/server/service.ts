@@ -1,6 +1,6 @@
-import{Guild, guildFromData, guildToData, maxAttempts, startingGold} from "../guild";
-import{err, ok, type Result} from "../result";
-import {readJsonFile, writeJsonFile} from "./persistence";
+import { Guild, guildFromData, guildToData, maxAttempts, startingGold } from "../guild";
+import { err, ok, type Result } from "../result";
+import { readJsonFile, writeJsonFile } from "./persistence";
 
 export const defaultSavePath: string = "data/guild.json";
 
@@ -19,7 +19,7 @@ export type AppService = {
 /**
  * new game
  */
-export function newGuild(): Guild{
+export function newGuild(): Guild {
 	return new Guild(startingGold, [], "banditRaid", 0, maxAttempts);
 }
 
@@ -29,16 +29,16 @@ export function newGuild(): Guild{
 export async function loadService(savePath: string): Promise<Result<AppService, string>> {
 	const read: Result<unknown, string> = await readJsonFile(savePath);
 	if (read.ok === false) {
-		return read
+		return read;
 	}
 	if (read.value === undefined) {
-		return ok({name: "guild-master", savePath: savePath, guild: newGuild()});
+		return ok({ name: "guild-master", savePath: savePath, guild: newGuild() });
 	}
 	const loaded: Result<Guild, string> = guildFromData(read.value);
 	if (loaded.ok === false) {
-		return err(savePath+" does not hold a valid guild: "+loaded.error);
+		return err(savePath + " does not hold a valid guild: " + loaded.error);
 	}
-	return ok({name: "guild-master", savePath: savePath, guild: loaded.value});
+	return ok({ name: "guild-master", savePath: savePath, guild: loaded.value });
 }
 
 /**
@@ -48,7 +48,7 @@ export async function loadService(savePath: string): Promise<Result<AppService, 
  *
  * @returns the service handlers will be given
  */
-export async function startService(savePath: string=defaultSavePath): Promise<AppService> {
+export async function startService(savePath: string = defaultSavePath): Promise<AppService> {
 	const loaded: Result<AppService, string> = await loadService(savePath);
 	if (loaded.ok === false) {
 		throw new Error(loaded.error);
@@ -57,12 +57,12 @@ export async function startService(savePath: string=defaultSavePath): Promise<Ap
 }
 
 /**
- * saves a guild 
+ * saves a guild
  */
 export async function saveGuild(service: AppService, guild: Guild): Promise<Result<void, string>> {
 	const written: Result<void, string> = await writeJsonFile(service.savePath, guildToData(guild));
 	if (written.ok === false) {
-		return written
+		return written;
 	}
 	service.guild = guild;
 	return ok(undefined);

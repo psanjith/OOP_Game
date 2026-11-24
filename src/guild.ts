@@ -6,50 +6,50 @@ export type HeroClass = "warrior" | "mage" | "healer";
 // a hero who can be hired from the tavern.
 
 export class Hero {
-	private readonly name: string; 
+	private readonly name: string;
 	private readonly heroClass: HeroClass;
-	private readonly power: number; 
-	private readonly cost: number; 
+	private readonly power: number;
+	private readonly cost: number;
 
-/**
- * Creates a hero with the given properties.
- *
- * Precondition: name is not "", power >= 1, cost >= 0
- *
- * @param {string} name the hero's name
- * @param {HeroClass} heroClass the hero's class
- * @param {number} power the hero's power that they add to the party
- * @param {number} cost the cost of hiring the hero (in gold)
- */
+	/**
+	 * Creates a hero with the given properties.
+	 *
+	 * Precondition: name is not "", power >= 1, cost >= 0
+	 *
+	 * @param {string} name the hero's name
+	 * @param {HeroClass} heroClass the hero's class
+	 * @param {number} power the hero's power that they add to the party
+	 * @param {number} cost the cost of hiring the hero (in gold)
+	 */
 
-public constructor(heroClass: HeroClass, name: string, power: number, cost: number) {
-	if (name === "") {
-		throw new Error("A hero's name cannot be empty");
+	public constructor(heroClass: HeroClass, name: string, power: number, cost: number) {
+		if (name === "") {
+			throw new Error("A hero's name cannot be empty");
+		}
+		if (power < 1) {
+			throw new Error("A hero's power must be at least 1");
+		}
+		if (cost < 0) {
+			throw new Error("A hero's cost cannot be negative");
+		}
+		this.name = name;
+		this.heroClass = heroClass;
+		this.power = power;
+		this.cost = cost;
 	}
-	if (power < 1) {
-		throw new Error("A hero's power must be at least 1");
+	public getName(): string {
+		return this.name;
 	}
-	if (cost < 0) {
-		throw new Error("A hero's cost cannot be negative");
+	public getHeroClass(): HeroClass {
+		return this.heroClass;
 	}
-	this.name = name;
-	this.heroClass = heroClass;
-	this.power = power;
-	this.cost = cost;
+	public getPower(): number {
+		return this.power;
+	}
+	public getCost(): number {
+		return this.cost;
+	}
 }
-public getName(): string {
-	return this.name;
-}
-public getHeroClass(): HeroClass {
-	return this.heroClass;
-}
-public getPower(): number {
-	return this.power;	
-}
-public getCost(): number {
-	return this.cost;
-}
-};
 
 /**
  * A party of heroes, in hiring order. This is the guild's collection.
@@ -60,7 +60,7 @@ public getCost(): number {
  */
 export class Party {
 	private readonly heroes: Hero[];
-	
+
 	/**
 	 * Creates a party with the given heroes.
 	 *
@@ -68,7 +68,7 @@ export class Party {
 	 * @throws{Error} if the party invariant is violated
 	 */
 	public constructor(heroes: Hero[]) {
-		if(heroes.length > maxPartySize) {
+		if (heroes.length > maxPartySize) {
 			throw new Error(" A party cannot have more than 4 heroes");
 		}
 		for (const hero of heroes) {
@@ -101,7 +101,7 @@ export class Party {
 		return this.find(name) !== undefined;
 	}
 
-	/** 
+	/**
 	 * @param {QuestType} questType the type of quest for which to calculate the party's power
 	 * @returns {number} the total power of the party for the given quest type */
 
@@ -115,7 +115,7 @@ export class Party {
 		}, 0);
 	}
 
-	/** 
+	/**
 	 * @param {Hero} hero the hero to add to the party
 	 * @returns {Result<Party, string>} a new party with the hero added, or an error message if the party invariant is violated
 	 */
@@ -129,7 +129,7 @@ export class Party {
 		return { ok: true, value: new Party(this.heroes.concat(hero)) };
 	}
 
-	/** 
+	/**
 	 * @param {string} name the name of the hero to remove from the party
 	 * @returns {Result<Party, string>} a new party with the hero removed, or an error message if the hero is not in the party
 	 */
@@ -141,7 +141,6 @@ export class Party {
 	}
 }
 
-
 /**
  * Returns the heroes in the tavern:
  * Squire(warrior, power 10, cost 15), Scholar((healer, 12, 15),
@@ -152,14 +151,35 @@ export class Party {
  * @returns {Hero[]} an array of the heroes in the tavern
  */
 export function tavern(): Hero[] {
-	return[
+	return [
 		new Hero("warrior", "Squire", 10, 15),
 		new Hero("healer", "Scholar", 12, 15),
 		new Hero("mage", "Apprentice", 15, 25),
 		new Hero("warrior", "Knight", 30, 50),
 		new Hero("healer", "Paladin", 35, 60),
 		new Hero("mage", "Sorceress", 40, 70),
-	]
+	];
+}
+
+/**
+ * tavern heroes offered for a quest
+ */
+export const tavernRotation: string[][]= [
+	["Squire", "Scholar", "Knight"],
+	["Apprentice", "Paladin", "Sorceress"],
+	["Squire", "Apprentice", "Paladin"],
+	["Scholar", "Knight", "Sorceress"],
+]
+
+/**
+ * Lists the hereos the tavern offeres after a number of wins
+ * Precondition: wins is a whole number >= 0
+ * @param {number} questsWon the number of quests won
+ * @returns {Hero[]} the heroes offered by the tavern after the given number of wins
+ */
+export function offeredHeroes(questsWon: number): Hero[] {
+	 const names: string[] = tavernRotation[questsWon % tavernRotation.length];
+	 return tavern().filter((hero: Hero) => names.includes(hero.getName()));
 }
 
 /**
@@ -272,7 +292,7 @@ export class Guild {
 		return this.gold;
 	}
 
-	public getParty(): Hero[] { 
+	public getParty(): Hero[] {
 		return this.party.getHeroes();
 	}
 
@@ -292,8 +312,12 @@ export class Guild {
 		return this.questsWon;
 	}
 
+		public getTavern(): Hero[] {
+		return offeredHeroes(this.questsWon);
+	}
+
 	public affordableHeroes(): Hero[] {
-		return tavern().filter((hero: Hero) => this.canHire(hero));
+		return this.getTavern().filter((hero: Hero) => this.canHire(hero));
 	}
 
 	public partyPower(): number {
@@ -306,8 +330,12 @@ export class Guild {
 
 	public recruit(heroName: string): Result<Guild, string> {
 		const found: Result<Hero, string> = findTavernHero(heroName);
+		const offered: Hero | undefined = this.getTavern().find((hero: Hero) => hero.getName() === heroName);
 		if (found.ok === false) {
 			return found;
+		}
+		if (offered === undefined) {
+			return { ok: false, error: "this hero is not offered by the tavern" };
 		}
 		const hero: Hero = found.value;
 		if (this.party.has(hero.getName())) {
@@ -323,14 +351,18 @@ export class Guild {
 		if (added.ok === false) {
 			return added;
 		}
-		return { 
-			ok: true, 
-			value: new Guild(this.gold - hero.getCost(), 
-			added.value.getHeroes(), this.questType, 
-			this.questsWon, this.attemptsLeft) 
+		return {
+			ok: true,
+			value: new Guild(
+				this.gold - hero.getCost(),
+				added.value.getHeroes(),
+				this.questType,
+				this.questsWon,
+				this.attemptsLeft,
+			),
 		};
 	}
-	
+
 	public dismiss(heroName: string): Result<Guild, string> {
 		const hero: Hero | undefined = this.party.find(heroName);
 		const removed: Result<Party, string> = this.party.remove(heroName);
@@ -338,11 +370,15 @@ export class Guild {
 			return { ok: false, error: "this hero isn't in the party" };
 		}
 		const refund: number = Math.floor(hero.getCost() / 2);
-		return { 
-			ok: true, 
-			value: new Guild(this.gold + refund, 
-			removed.value.getHeroes(), this.questType, 
-			this.questsWon, this.attemptsLeft) 
+		return {
+			ok: true,
+			value: new Guild(
+				this.gold + refund,
+				removed.value.getHeroes(),
+				this.questType,
+				this.questsWon,
+				this.attemptsLeft,
+			),
 		};
 	}
 
@@ -353,32 +389,34 @@ export class Guild {
 		const difficulty: number = this.getQuestDifficulty();
 		const heroes: Hero[] = this.party.getHeroes();
 		if (chanceRoll <= this.winChance()) {
-			return { 
-				ok: true, 
-				value: new Guild(this.gold + difficulty, [], 
-				nextQuestType(this.questType), this.questsWon + 1, maxAttempts) 
+			return {
+				ok: true,
+				value: new Guild(this.gold + difficulty, [], nextQuestType(this.questType), this.questsWon + 1, maxAttempts),
 			};
 		}
 		if (this.attemptsLeft === maxAttempts) {
 			const consolation: number = Math.floor((difficulty * consolationPercent) / 100);
-			return { 
-				ok: true, 
-				value: new Guild(this.gold + consolation, heroes, 
-				this.questType, this.questsWon, this.attemptsLeft - 1) 
+			return {
+				ok: true,
+				value: new Guild(this.gold + consolation, heroes, this.questType, this.questsWon, this.attemptsLeft - 1),
 			};
 		}
 		if (this.attemptsLeft > 1) {
-			return { 
-				ok: true, 
-				value: new Guild(this.gold, heroes, 
-				this.questType, this.questsWon, this.attemptsLeft - 1) 
+			return {
+				ok: true,
+				value: new Guild(this.gold, heroes, this.questType, this.questsWon, this.attemptsLeft - 1),
 			};
 		}
 		const penalty: number = Math.floor((this.gold * expiryPenaltyPercent) / 100);
-		return { 
-			ok: true, 
-			value: new Guild(Math.max(0, this.gold - penalty), heroes, 
-			nextQuestType(this.questType), this.questsWon, maxAttempts) 
+		return {
+			ok: true,
+			value: new Guild(
+				Math.max(0, this.gold - penalty),
+				heroes,
+				nextQuestType(this.questType),
+				this.questsWon,
+				maxAttempts,
+			),
 		};
 	}
 
@@ -390,18 +428,18 @@ export class Guild {
 			return false;
 		}
 		return this.party.isFull() === false;
-};
+	}
 }
 
-export type GuildData ={
+export type GuildData = {
 	gold: number;
 	party: string[];
 	questType: QuestType;
 	questsWon: number;
 	attemptsLeft: number;
-}
+};
 
-/** convert guild into data to save as JSON 
+/** convert guild into data to save as JSON
  * @param {Guild} guild the guild to save
  * @returns {GuildData} the guild data to save as JSON
  */
@@ -423,13 +461,13 @@ export function guildFromData(data: unknown): Result<Guild, string> {
 	if (typeof data !== "object" || data === null) {
 		return { ok: false, error: "save file must hold a guild object" };
 	}
-	const fields: Record<string, unknown> = {...data}
+	const fields: Record<string, unknown> = { ...data };
 	const gold: unknown = fields.gold;
 	const party: unknown = fields.party;
 	const questType: unknown = fields.questType;
 	const questsWon: unknown = fields.questsWon;
 	const attemptsLeft: unknown = fields.attemptsLeft;
-	
+
 	if (typeof gold !== "number" || !Number.isInteger(gold)) {
 		return { ok: false, error: "guild gold must be a whole number" };
 	}
@@ -439,13 +477,18 @@ export function guildFromData(data: unknown): Result<Guild, string> {
 	if (typeof attemptsLeft !== "number" || !Number.isInteger(attemptsLeft)) {
 		return { ok: false, error: "guild attempts left must be a whole number" };
 	}
-	if (questType !== "banditRaid" && questType !== "monsterHunt" && questType !== "cursedRuins" && questType !== "plagueVillage") {
+	if (
+		questType !== "banditRaid" &&
+		questType !== "monsterHunt" &&
+		questType !== "cursedRuins" &&
+		questType !== "plagueVillage"
+	) {
 		return { ok: false, error: "guild quest type must be a valid quest type" };
 	}
 	if (!Array.isArray(party)) {
 		return { ok: false, error: "guild party must be a list of hero names" };
 	}
-	
+
 	const heroes: Hero[] = [];
 	for (const name of party) {
 		if (typeof name !== "string") {
@@ -457,7 +500,7 @@ export function guildFromData(data: unknown): Result<Guild, string> {
 		}
 		heroes.push(found.value);
 	}
-	
+
 	try {
 		return { ok: true, value: new Guild(gold, heroes, questType, questsWon, attemptsLeft) };
 	} catch (error) {

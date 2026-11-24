@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { Guild, Hero, Party, tavern, guildFromData, guildToData } from "../src/guild";
+import { Guild, guildFromData, guildToData, Hero, Party, tavern } from "../src/guild";
 import { Result } from "../src/result";
 
 function assertOk<T, E>(r: Result<T, E>): T {
@@ -38,7 +38,6 @@ function names(heroes: Hero[]): string[] {
 	return heroes.map((hero) => hero.getName());
 }
 
-
 describe("Hero", () => {
 	test("valid hero keeps its name, class, power, and cost", () => {
 		const hero = new Hero("mage", "Apprentice", 15, 25);
@@ -46,49 +45,51 @@ describe("Hero", () => {
 		expect(hero.getHeroClass()).to.equal("mage");
 		expect(hero.getPower()).to.equal(15);
 		expect(hero.getCost()).to.equal(25);
-	})
+	});
 	test("a hero can cost 0 and have power 1", () => {
 		const hero = new Hero("warrior", "Cheap Weakling", 1, 0);
 		expect(hero.getPower()).to.equal(1);
 		expect(hero.getCost()).to.equal(0);
-	})
+	});
 	test("emtpy name is not allowed", () => {
 		expect(() => new Hero("warrior", "", 10, 20)).to.throw("A hero's name cannot be empty");
-	})
+	});
 	test("power less than 1 is not allowed", () => {
 		expect(() => new Hero("warrior", "Squire", 0, 20)).to.throw("A hero's power must be at least 1");
-	})
+	});
 	test("cost less than 0 is not allowed", () => {
 		expect(() => new Hero("warrior", "Squire", 10, -1)).to.throw("A hero's cost cannot be negative");
-	})
-})
+	});
+});
 
 describe("Party constructor", () => {
 	test("an empty party has no heroes", () => {
 		const party = new Party([]);
 		expect(party.size()).to.equal(0);
-	})
+	});
 	test("a party of exactly 4 heroes is allowed", () => {
 		const party = new Party([squire, scholar, apprentice, knight]);
 		expect(party.size()).to.equal(4);
-	})
+	});
 	test("a party of more than 4 heroes is an error", () => {
-		expect(() => new Party([squire, scholar, apprentice, knight, paladin])).to.throw("A party cannot have more than 4 heroes");
-	})
+		expect(() => new Party([squire, scholar, apprentice, knight, paladin])).to.throw(
+			"A party cannot have more than 4 heroes",
+		);
+	});
 	test("a party with two heroes of the same name is an error", () => {
 		expect(() => new Party([knight, knight])).to.throw("A party cannot have two heroes with the same name");
-	})
+	});
 	test("changing the caller's array afterwards does not change the party", () => {
 		const heroes: Hero[] = [knight];
 		const party: Party = new Party(heroes);
 		heroes.push(scholar);
 		expect(party.size()).to.equal(1);
-	})
+	});
 	test("keeps the heroes in hiring order", () => {
 		const party = new Party(knightAndScholar);
 		expect(names(party.getHeroes())).to.deep.equal(["Knight", "Scholar"]);
-	})
-})
+	});
+});
 
 describe("Party operations", () => {
 	test("add puts a hero at the end and leaves the original party unchanged", () => {
@@ -96,22 +97,22 @@ describe("Party operations", () => {
 		const bigger: Party = assertOk(party.add(scholar));
 		expect(names(bigger.getHeroes())).to.deep.equal(["Knight", "Scholar"]);
 		expect(names(party.getHeroes())).to.deep.equal(["Knight"]);
-	})
+	});
 	test("add fails when the party is full", () => {
 		const party: Party = new Party(fullParty);
 		expect(new Party(fullParty).add(paladin).ok).to.equal(false);
-	})
+	});
 	test("add fails when the hero is already in the party", () => {
 		const party: Party = new Party([knight]);
 		expect(party.add(knight).ok).to.equal(false);
-	})
+	});
 	test("remove takes a hero out and leaves the original party unchanged", () => {
 		const party: Party = new Party([knight, scholar]);
 		const smaller: Party = assertOk(party.remove("Knight"));
 		expect(names(smaller.getHeroes())).to.deep.equal(["Scholar"]);
 		expect(names(party.getHeroes())).to.deep.equal(["Knight", "Scholar"]);
-	})
-})
+	});
+});
 // describe("makeParty", () => {
 // 	test(
 // 		"an empty party has no heroes",
@@ -155,9 +156,8 @@ describe("tavern", () => {
 		checkExpect(() => names(tavern()), ["Squire", "Scholar", "Apprentice", "Knight", "Paladin", "Sorceress"]),
 	);
 
-	test(
-		"the power,cost, and class of the heroes in the tavern", ()=>{
-		const scholarInTavern: Hero = tavern()[1]
+	test("the power,cost, and class of the heroes in the tavern", () => {
+		const scholarInTavern: Hero = tavern()[1];
 		expect(scholarInTavern.getName()).to.equal("Scholar");
 		expect(scholarInTavern.getHeroClass()).to.equal("healer");
 		expect(scholarInTavern.getPower()).to.equal(12);
@@ -165,19 +165,18 @@ describe("tavern", () => {
 	});
 });
 
-
 describe("affordableHeroes", () => {
 	test(
-		"with 50 gold and an empty party, the affordable heroes are Squire, Scholar, Apprentice. and Knight",
+		"with 50 gold and an empty party, the affordable heroes are Squire, Scholar, and Knight",
 		checkExpect(
 			() => names(banditRaidGuild(50, [], 3).affordableHeroes()),
-			["Squire", "Scholar", "Apprentice", "Knight"],
+			["Squire", "Scholar", "Knight"],
 		),
 	);
 
 	test(
-		"with 50 gold and a knight in the party, the affordable heroes are Squire, Scholar, and Apprentice",
-		checkExpect(() => names(banditRaidGuild(50, [knight], 3).affordableHeroes()), ["Squire", "Scholar", "Apprentice"]),
+		"with 50 gold and a knight in the party, the affordable heroes are Squire, and Scholar",
+		checkExpect(() => names(banditRaidGuild(50, [knight], 3).affordableHeroes()), ["Squire", "Scholar"]),
 	);
 
 	test(
@@ -259,7 +258,7 @@ describe("recruit", () => {
 
 	test(
 		"hiring a fifth hero doesn't work",
-		checkExpect(() => banditRaidGuild(100, fullParty, 3).recruit("Paladin"), {
+		checkExpect(() => new Guild(100, fullParty, "monsterHunt", 1, 3).recruit("Paladin"), {
 			ok: false,
 			error: "the party is full",
 		}),
@@ -356,19 +355,29 @@ describe("Guild constructor", () => {
 		expect(() => new Guild(-1, knightAndScholar, "banditRaid", 3, 2)).to.throw("A guild's gold cannot be negative");
 	});
 	test("a party of 5 heroes is not allowed", () => {
-		expect(() => new Guild(100, [squire, scholar, apprentice, knight, paladin], "banditRaid", 3, 2)).to.throw("A party cannot have more than 4 heroes");
+		expect(() => new Guild(100, [squire, scholar, apprentice, knight, paladin], "banditRaid", 3, 2)).to.throw(
+			"A party cannot have more than 4 heroes",
+		);
 	});
 	test("a party with two heroes of the same name is not allowed", () => {
-		expect(() => new Guild(100, [knight, knight], "banditRaid", 3, 2)).to.throw("A party cannot have two heroes with the same name");
+		expect(() => new Guild(100, [knight, knight], "banditRaid", 3, 2)).to.throw(
+			"A party cannot have two heroes with the same name",
+		);
 	});
 	test("a guild with negative quests won is not allowed", () => {
-		expect(() => new Guild(100, knightAndScholar, "banditRaid", -1, 2)).to.throw("A guild's quests won cannot be negative");
+		expect(() => new Guild(100, knightAndScholar, "banditRaid", -1, 2)).to.throw(
+			"A guild's quests won cannot be negative",
+		);
 	});
 	test("attempts left outside of 1-3 is not allowed", () => {
-		expect(() => new Guild(100, knightAndScholar, "banditRaid", 3, 0)).to.throw("A guild's attempts left must be between 1 and 3");
-		expect(() => new Guild(100, knightAndScholar, "banditRaid", 3, 4)).to.throw("A guild's attempts left must be between 1 and 3");
+		expect(() => new Guild(100, knightAndScholar, "banditRaid", 3, 0)).to.throw(
+			"A guild's attempts left must be between 1 and 3",
+		);
+		expect(() => new Guild(100, knightAndScholar, "banditRaid", 3, 4)).to.throw(
+			"A guild's attempts left must be between 1 and 3",
+		);
 	});
-})
+});
 
 describe("saving an loading a guild", () => {
 	test("guildtoData saves hereos by name", () => {
@@ -380,47 +389,126 @@ describe("saving an loading a guild", () => {
 			questsWon: 2,
 			attemptsLeft: 2,
 		});
-	})
+	});
 	test("a guild survives being saved and loaded", () => {
 		const guild: Guild = new Guild(50, knightAndScholar, "cursedRuins", 2, 2);
 		const loaded: Guild = assertOk(guildFromData(guildToData(guild)));
-		expect(loaded.getGold()).to.equal(50)
+		expect(loaded.getGold()).to.equal(50);
 		expect(names(loaded.getParty())).to.deep.equal(["Knight", "Scholar"]);
 		expect(loaded.getQuestType()).to.equal("cursedRuins");
 		expect(loaded.getQuestsWon()).to.equal(2);
 		expect(loaded.getAttemptsLeft()).to.equal(2);
-	})
+	});
 	test("data that is not an object is refused", () => {
 		expect(guildFromData(42).ok).to.equal(false);
 		expect(guildFromData(null).ok).to.equal(false);
-	})
+	});
 	test("data with missing fields is refused", () => {
-		expect(guildFromData({ gold: 50, party: ["Knight", "Scholar"], questType: "cursedRuins", questsWon: 2 }).ok).to.equal(false);
-	})
+		expect(
+			guildFromData({ gold: 50, party: ["Knight", "Scholar"], questType: "cursedRuins", questsWon: 2 }).ok,
+		).to.equal(false);
+	});
 	test("data with a missing field is refused", () => {
-		expect(guildFromData({ gold: 50, party: ["Knight", "Scholar"], questType: "cursedRuins", questsWon: 2 }).ok).to.equal(false);
-	})
+		expect(
+			guildFromData({ gold: 50, party: ["Knight", "Scholar"], questType: "cursedRuins", questsWon: 2 }).ok,
+		).to.equal(false);
+	});
 	test("data with a field of the wrong type is refused", () => {
-		expect(guildFromData({ gold: "50", party: ["Knight", "Scholar"], questType: "cursedRuins", questsWon: 2, attemptsLeft: 2 }).ok).to.equal(false);
-	})
+		expect(
+			guildFromData({
+				gold: "50",
+				party: ["Knight", "Scholar"],
+				questType: "cursedRuins",
+				questsWon: 2,
+				attemptsLeft: 2,
+			}).ok,
+		).to.equal(false);
+	});
 	test("data with an unknown hero is refused", () => {
-		expect(guildFromData({ gold: 50, party: ["Knight", "Scholar", "Unknown"], questType: "cursedRuins", questsWon: 2, attemptsLeft: 2 }).ok).to.equal(false);
-	})
+		expect(
+			guildFromData({
+				gold: 50,
+				party: ["Knight", "Scholar", "Unknown"],
+				questType: "cursedRuins",
+				questsWon: 2,
+				attemptsLeft: 2,
+			}).ok,
+		).to.equal(false);
+	});
 	test("data with an unknown quest type is refused", () => {
-		expect(guildFromData({ gold: 50, party: ["Knight", "Scholar"], questType: "unknownQuest", questsWon: 2, attemptsLeft: 2 }).ok).to.equal(false);
-	})
+		expect(
+			guildFromData({
+				gold: 50,
+				party: ["Knight", "Scholar"],
+				questType: "unknownQuest",
+				questsWon: 2,
+				attemptsLeft: 2,
+			}).ok,
+		).to.equal(false);
+	});
 	test("a party of 5 heroes is refused", () => {
-		expect(guildFromData({ gold: 50, party: ["Squire", "Scholar", "Apprentice", "Knight", "Paladin"], questType: "cursedRuins", questsWon: 2, attemptsLeft: 2 }).ok).to.equal(false);
-	})
+		expect(
+			guildFromData({
+				gold: 50,
+				party: ["Squire", "Scholar", "Apprentice", "Knight", "Paladin"],
+				questType: "cursedRuins",
+				questsWon: 2,
+				attemptsLeft: 2,
+			}).ok,
+		).to.equal(false);
+	});
 	test("a party with two heroes of the same name is refused", () => {
-		expect(guildFromData({ gold: 50, party: ["Knight", "Knight"], questType: "cursedRuins", questsWon: 2, attemptsLeft: 2 }).ok).to.equal(false);
-	})
+		expect(
+			guildFromData({ gold: 50, party: ["Knight", "Knight"], questType: "cursedRuins", questsWon: 2, attemptsLeft: 2 })
+				.ok,
+		).to.equal(false);
+	});
 	test("a guild with negative gold is refused", () => {
-		expect(guildFromData({ gold: -1, party: ["Knight", "Scholar"], questType: "cursedRuins", questsWon: 2, attemptsLeft: 2 }).ok).to.equal(false);
-	})
+		expect(
+			guildFromData({ gold: -1, party: ["Knight", "Scholar"], questType: "cursedRuins", questsWon: 2, attemptsLeft: 2 })
+				.ok,
+		).to.equal(false);
+	});
 	test("attemtps left outside of 1-3 is refused", () => {
-		expect(guildFromData({ gold: 50, party: ["Knight", "Scholar"], questType: "cursedRuins", questsWon: 2, attemptsLeft: 0 }).ok).to.equal(false);
-		expect(guildFromData({ gold: 50, party: ["Knight", "Scholar"], questType: "cursedRuins", questsWon: 2, attemptsLeft: 4 }).ok).to.equal(false);
+		expect(
+			guildFromData({ gold: 50, party: ["Knight", "Scholar"], questType: "cursedRuins", questsWon: 2, attemptsLeft: 0 })
+				.ok,
+		).to.equal(false);
+		expect(
+			guildFromData({ gold: 50, party: ["Knight", "Scholar"], questType: "cursedRuins", questsWon: 2, attemptsLeft: 4 })
+				.ok,
+		).to.equal(false);
+	});
+});
+
+describe("changing tavern heroes", () => {
+	test("a new guild's tavern offeres teh Squire, Scholar, and Knight", ()=>{
+		const guild = new Guild(100, [], "banditRaid", 0, 3);
+		const names = guild.getTavern().map((hero) => hero.getName());
+		expect(names).to.deep.equal(["Squire", "Scholar", "Knight"]);
+	})
+	test("after a win the tavern offers a new selection of heroes", ()=>{
+		const guild = new Guild(100, [], "monsterHunt", 1, 3);
+		const names = guild.getTavern().map((hero) => hero.getName());
+		expect(names).to.deep.equal(["Apprentice", "Paladin", "Sorceress"]);
+	})
+	test("a lost quest keeps the same selection of heroes in the tavern", ()=>{
+		const knight = new Hero("warrior", "Knight", 30, 50);
+		const guild = new Guild(100, [knight], "banditRaid", 0, 3);
+		const result = guild.sendOnQuest(100);
+		expect(result.ok).to.equal(true);
+		if(result.ok){
+			const names = result.value.getTavern().map((hero) => hero.getName());
+			expect(names).to.deep.equal(["Squire", "Scholar", "Knight"]);
+		}
+	})
+	test("I can afford all three heroes in the tavern with 100 gold", ()=>{
+		const guild = new Guild(100, [], "banditRaid", 0, 3);
+		const names = guild.affordableHeroes().map((hero) => hero.getName());
+		expect(names).to.deep.equal(["Squire", "Scholar", "Knight"]);
+	})
+	test("hiring a hero who isn't offered this quest is refused", ()=>{
+		const guild = new Guild(100, [], "banditRaid", 0, 3);
+		expect(guild.recruit("Paladin")).to.deep.equal({ok:false, error:"this hero is not offered by the tavern"});
 	})
 })
-

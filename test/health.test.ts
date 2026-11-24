@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { dispatch } from "../src/server/framework/router";
 import { routes } from "../src/server/routes";
-import  { type AppService, newGuild } from "../src/server/service";
+import { type AppService, newGuild } from "../src/server/service";
 
 // An example endpoint You won't need this until Phase 2,
 // so you can comment this out for now if you would like.
