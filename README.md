@@ -1,5 +1,4 @@
 # Guild Master RGP strategy game
-## SubTitle!
 
 This file is where you will capture details about your 210 project. 
 
@@ -158,3 +157,48 @@ Fix: The party’s power is divided by the quest’s difficulty giving a percent
 #### Error Criteria
 
 * Given a tavern offereing the Squire, Scholar, and the Knight, when I hire the Paladin, the operation reports an error outcome, becuase the Knight is not in the tavern this quest
+
+
+## Final Design
+
+### Main classes and methods
+
+#### Model
+* `Hero`: a hero's name, class, power, and cost (`getName`, `getHeroClass`, `getPower`, `getCost`)
+* `Party`: at most 4 heroes with no duplicates (`add`, `remove`, `has`, `power(questType)`)
+* `Guild`: gold, a `Party`, the current quest, quests won, and attempts left (`recruite`, `dismiss`, `sendOnQuest`, `getTavern`, `affordableHeroes`, `winChance`, `isBrandNew`)
+* `HallOfFame`: the 5 best retired runs, descending order (`record`, `getEntries`)
+* Extra functions: `offeredHeroes`, `retireGuild`, `guildToData`/`guildFromData`, `hallToData`/`hallFromData`
+
+#### Frontend
+* one function per endpoint in `client/api.ts`
+* functions that turn data into text in `view/guild.ts`: `questLine`, `chanceText`, `questMessage`, `hallLines`
+* `GuildPage` owns the page's elements, connects each button to an `api.ts` function and redraws with the view functions
+
+### Dependencies
+
+* `Guild` depends on `Party` and `Hero`, `Party` depends on `Hero`, `retireGuild` depends on `Guild` and `HallOfFame`
+* `GuildPage` depends on `api.ts` and `view/guild.ts`
+* `view/guild.ts` depends on `api.ts`'s types and the model's `bonusClass`
+* `api.ts` depends on the model's types (`HeroClass`, `QuestType`)
+
+### Strengths
+
+#### 1.
+* Changin a game rule doesn't require a change to the server or the page(all the rules live in the model's methods)
+
+#### 2.
+* Changes to the save format cannot let invalid data into the game. If the save format changes, or a file is edited by had, the worst case scenario would be a clear errror at startup.
+
+### Weaknesses
+
+#### 1.
+* the quest types are listed seperately as a union so adding a quest tupe means edititng `QuestType`, `bonusClass`, `nextQuestType`, `guildFromData`, `QUEST_TYPES` in `api.ts` and `questName` in `view/guild.ts`
+* Improvement: keep one list of quest types (id, name, favoured class) in the model and derive the rest from that
+
+#### 2.
+* Every new feature makes `GuildPage` bigger. `GuildPage` owns all the page's elements and handles all the buttons: the party, tavern, quests, retiring, and the hall of fame and adding new features stockpiles on the class and changing one part risks breaking another
+* Improvement: spliitting the class into a single class per panel (`GuildPanel`, `TavernPanel`, etc..) and `GuildPage` would only create them and tell them to redraw
+
+
+
