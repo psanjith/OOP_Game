@@ -1,9 +1,9 @@
 {
-  "gold": 0,
+  "gold": 223,
   "party": [
-    "Knight"
+    "Squire"
   ],
-  "questType": "banditRaid",
-  "questsWon": 0,
-  "attemptsLeft": 3
+  "questType": "monsterHunt",
+  "questsWon": 14,
+  "attemptsLeft": 2
 }

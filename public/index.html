@@ -2,11 +2,52 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<title>CPSC 210 Project</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Guild Master</title>
+		<link rel="stylesheet" href="style.css" />
+		<script src="app.js" defer></script>
 	</head>
 	<body>
-		<h1>CPSC 210 Project</h1>
-		<p>The server is running. Try <a href="health">/health</a>.</p>
-		<p>In Phase 3, replace this page with your own and add <code>src/browser.ts</code>. <code>pnpm start</code> bundles it into <code>app.js</code>.</p>
+		<header>
+			<h1>Guild Master</h1>
+			<p class="tagline">Hire heroes, send them on quests, and try to beat your best run.</p>
+		</header>
+
+		<p id="message" role="status" aria-live="polite"></p>
+
+		<main>
+			<section class="card">
+				<h2>Your guild</h2>
+				<p class="big" id="gold"></p>
+				<h3>Current quest</h3>
+				<p id="quest"></p>
+				<p id="favoured"></p>
+				<p><span id="power"></span>, <strong id="chance"></strong></p>
+				<button id="quest-button" class="primary">Send the party on the quest</button>
+				<h3>Your party (up to 4 heroes)</h3>
+				<ul id="party" class="heroes"></ul>
+			</section>
+
+			<section class="card">
+				<h2>Tavern</h2>
+				<p class="hint">Three heroes are offered each quest. The offer changes when you win.</p>
+				<ul id="tavern" class="heroes"></ul>
+				<p id="affordable"></p>
+				<details>
+					<summary>Hire or dismiss a hero by name</summary>
+					<label for="hero-name">Hero name</label>
+					<input id="hero-name" type="text" placeholder="e.g. Knight" />
+					<button id="hire-by-name">Hire</button>
+					<button id="dismiss-by-name">Dismiss</button>
+				</details>
+			</section>
+
+			<section class="card">
+				<h2>Hall of fame</h2>
+				<p class="hint">Your five best retired guilds, by quests won.</p>
+				<ol id="hall"></ol>
+				<button id="retire-button">Retire this guild and start a new one</button>
+			</section>
+		</main>
 	</body>
 </html>
