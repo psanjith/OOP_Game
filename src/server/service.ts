@@ -92,7 +92,7 @@ export async function saveRetirement(service: AppService, hall: HallOfFame): Pro
 	if (written.ok === false) {
 		return written;
 	}
-	const guildSaved: Result<void, string> = await writeJsonFile(service.savePath, guildToData(newGuild()));
+	const guildSaved: Result<void, string> = await saveGuild(service, newGuild());
 	if (guildSaved.ok === false) {
 		return guildSaved;
 	}

@@ -195,7 +195,7 @@ export async function postRetire(request: HttpRequest, service: AppService): Pro
 	if (saved.ok === false) {
 		return fail(500, saved.error);
 	}
-	return respond(200, { guild: guildBody(retired.value.guild), hall: retired.value.hall.getEntries() });
+	return respond(200, guildBody(retired.value.guild));
 }
 
 /**

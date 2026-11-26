@@ -89,7 +89,7 @@ export function hallLines(entries: number[]): string[] {
         if (entry === 1) {
             quests = "1 quest won";
         }
-        return (index + 1) + ". " + quests;
+        return quests;
     });
 }
 
