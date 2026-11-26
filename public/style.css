@@ -1,0 +1,39 @@
+body {
+	font-family: sans-serif;
+	max-width: 900px;
+	margin: 0 auto;
+	padding: 16px;
+	line-height: 1.5;
+}
+
+section {
+	border: 1px solid #ccc;
+	border-radius: 6px;
+	padding: 12px 16px;
+	margin-bottom: 16px;
+}
+
+button {
+	padding: 4px 10px;
+	margin-left: 8px;
+	cursor: pointer;
+}
+
+.heroes li {
+	margin-bottom: 6px;
+}
+
+#message {
+	padding: 8px;
+	border-radius: 6px;
+}
+
+#message.error {
+	background: #fde2e1;
+	color: #a3271f;
+}
+
+#message.info {
+	background: #e3f2e3;
+	color: #2f6b3a;
+}
