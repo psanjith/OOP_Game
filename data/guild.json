@@ -1,9 +1,9 @@
 {
-  "gold": 120,
+  "gold": 65,
   "party": [
-    "Squire"
+    "Knight"
   ],
-  "questType": "cursedRuins",
-  "questsWon": 2,
+  "questType": "banditRaid",
+  "questsWon": 0,
   "attemptsLeft": 2
 }

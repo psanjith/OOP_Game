@@ -164,12 +164,17 @@ export function tavern(): Hero[] {
 /**
  * tavern heroes offered for a quest
  */
-export const tavernRotation: string[][]= [
-	["Squire", "Scholar", "Knight"],
-	["Apprentice", "Paladin", "Sorceress"],
-	["Squire", "Apprentice", "Paladin"],
-	["Scholar", "Knight", "Sorceress"],
-]
+export function tavernRotation(questType: QuestType): string[] {
+	if (questType === "banditRaid") {
+		return ["Squire", "Scholar", "Knight"];
+	} else if (questType === "monsterHunt") {
+		return ["Apprentice", "Paladin", "Sorceress"];
+	} else if (questType === "cursedRuins") {
+		return ["Squire", "Apprentice", "Paladin"];
+	} else {
+		return ["Scholar", "Knight", "Sorceress"];
+	}
+}
 
 /**
  * Lists the hereos the tavern offeres after a number of wins
@@ -177,8 +182,8 @@ export const tavernRotation: string[][]= [
  * @param {number} questsWon the number of quests won
  * @returns {Hero[]} the heroes offered by the tavern after the given number of wins
  */
-export function offeredHeroes(questsWon: number): Hero[] {
-	 const names: string[] = tavernRotation[questsWon % tavernRotation.length];
+export function offeredHeroes(questType: QuestType): Hero[] {
+	 const names: string[] = tavernRotation(questType);
 	 return tavern().filter((hero: Hero) => names.includes(hero.getName()));
 }
 
@@ -312,8 +317,8 @@ export class Guild {
 		return this.questsWon;
 	}
 
-		public getTavern(): Hero[] {
-		return offeredHeroes(this.questsWon);
+	public getTavern(): Hero[] {
+		return offeredHeroes(this.questType);
 	}
 
 	public affordableHeroes(): Hero[] {
@@ -618,6 +623,10 @@ export function hallFromData(data: unknown): Result<HallOfFame, string> {
 		}
 		entries.push(entry);
 	}
-	return { ok: true, value: new HallOfFame(entries) };
+	try{
+		return { ok: true, value: new HallOfFame(entries) };
+	} catch (error) {
+		return { ok: false, error: String(error) };
+	}
 }
 
