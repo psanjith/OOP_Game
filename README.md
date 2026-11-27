@@ -200,5 +200,6 @@ Fix: The party’s power is divided by the quest’s difficulty giving a percent
 * Every new feature makes `GuildPage` bigger. `GuildPage` owns all the page's elements and handles all the buttons: the party, tavern, quests, retiring, and the hall of fame and adding new features stockpiles on the class and changing one part risks breaking another
 * Improvement: spliitting the class into a single class per panel (`GuildPanel`, `TavernPanel`, etc..) and `GuildPage` would only create them and tell them to redraw
 
+## Demo Video
 
-
+https://youtu.be/TNuGEEsvqp4?si=WsAzpdlFcLzbivba
